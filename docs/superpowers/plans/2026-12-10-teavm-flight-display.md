@@ -25,7 +25,7 @@ Tudo é reescrito do zero em relação ao projeto Swing original. Nenhuma linha 
 
 1. **Fonte monoespaçada: JetBrains Mono Bold** (subset latin, woff2, do pacote npm `@fontsource/jetbrains-mono` via jsDelivr, versão fixada na execução), com `OFL.txt` do repositório JetBrains/JetBrainsMono. O spec deixava a escolha para quem constrói.
 2. **Chamada que lança exceção suspende a verificação de corrupção** até o próximo build ou "Restart board". A contabilidade deixa de ser confiável quando não se sabe se a linha entrou. A saída mostra `Board call failed: <exceção>` seguido de `Checks paused until the board restarts.`. O spec não diz o que fazer com a contabilidade nesse caso.
-3. **Ordem das adições sobrepostas:** adições cujas chamadas se sobrepõem no tempo (transitivamente) formam um "grupo" e podem aparecer em qualquer ordem dentro do grupo (algoritmo na Tarefa 2).
+3. **Ordem das adições sobrepostas:** adições cujas chamadas se sobrepõem no tempo (transitivamente) formam um "grupo" e podem aparecer em qualquer ordem dentro do grupo (algoritmo na Task 2).
 4. **O template também é o `FlightBoard` de stub em `sim/src/main/java`** (excluído do `sim.jar`). Um teste garante que `web/FlightBoard.java` é idêntico a ele. Assim os testes na JVM exercitam o template real.
 
 O executor registra estas decisões no ledger como linhas `Plan: Ruling: …`, e a mensagem de entrega as lista para o usuário.
@@ -44,15 +44,15 @@ O executor registra estas decisões no ledger como linhas `Plan: Ruling: …`, e
 
 ## Foco da revisão
 
-1. **Alarme falso com solução correta sob uso pesado:** cliques rápidos em "Add flight" e "Remove first", combinados com os dois automáticos, nunca devem marcar corrupção. Teste: `DriverTest.correctBoardUnderBurstsIsNeverFlagged` (Tarefa 3).
-2. **Remoções esperando quando o build é refeito:** threads presas em `wait()` não podem travar o novo painel, porque o worker antigo é encerrado. Teste e2e: `test_waiting_removal_does_not_survive_restart` (Tarefa 5).
-3. **Aluno escreve fora do painel ou caracteres de controle:** `write(25, 40, 'x')` ou `'\n'` não podem quebrar o frame. O aviso é mostrado uma vez. Teste: `GridTest.outOfRangeAndControlCharacters` (Tarefa 1).
-4. **"Auto add" ligado e desligado rapidamente:** nunca dois laços de adição ao mesmo tempo. Teste: `DriverTest.togglingAutoAddQuicklyRunsOneLoop` (Tarefa 3).
-5. **Painel cheio:** com 100 voos, "Add flight" fica desabilitado e "Auto add" pausa, sem exceção nem alarme. Teste: `DriverTest.fullBoardStopsAddingWithoutFlags` (Tarefa 3) e e2e `test_add_button_disabled_when_full` (Tarefa 5, via gancho de teste).
+1. **Alarme falso com solução correta sob uso pesado:** cliques rápidos em "Add flight" e "Remove first", combinados com os dois automáticos, nunca devem marcar corrupção. Teste: `DriverTest.correctBoardUnderBurstsIsNeverFlagged` (Task 3).
+2. **Remoções esperando quando o build é refeito:** threads presas em `wait()` não podem travar o novo painel, porque o worker antigo é encerrado. Teste e2e: `test_waiting_removal_does_not_survive_restart` (Task 5).
+3. **Aluno escreve fora do painel ou caracteres de controle:** `write(25, 40, 'x')` ou `'\n'` não podem quebrar o frame. O aviso é mostrado uma vez. Teste: `GridTest.outOfRangeAndControlCharacters` (Task 1).
+4. **"Auto add" ligado e desligado rapidamente:** nunca dois laços de adição ao mesmo tempo. Teste: `DriverTest.togglingAutoAddQuicklyRunsOneLoop` (Task 3).
+5. **Painel cheio:** com 100 voos, "Add flight" fica desabilitado e "Auto add" pausa, sem exceção nem alarme. Teste: `DriverTest.fullBoardStopsAddingWithoutFlags` (Task 3) e e2e `test_add_button_disabled_when_full` (Tarefa 5, via gancho de teste).
 
 ---
 
-### Tarefa 1: Esqueleto do repo, vendor, API visível e o hardware (Grid)
+### Task 1: Esqueleto do repo, vendor, API visível e o hardware (Grid)
 
 **Arquivos:**
 - Criar: `pom.xml`, `sim/pom.xml`, `.gitignore` (`target/`, `_site/`, `.superpowers/`, `__pycache__/`)
@@ -91,7 +91,7 @@ O executor registra estas decisões no ledger como linhas `Plan: Ruling: …`, e
 - [ ] **Passo 5: rodar** `mvn -q -pl sim test`. Esperado: 4 testes passando.
 - [ ] **Passo 6: commit** `feat: esqueleto, vendor e o hardware do painel`
 
-### Tarefa 2: Contabilidade e verificações (lógica pura)
+### Task 2: Contabilidade e verificações (lógica pura)
 
 **Arquivos:**
 - Criar: `sim/src/main/java/board/sim/Ledger.java`
@@ -183,7 +183,7 @@ O executor registra estas decisões no ledger como linhas `Plan: Ruling: …`, e
 - [ ] **Passo 4: rodar** o mesmo comando. Esperado: 12 testes passando.
 - [ ] **Passo 5: commit** `feat: contabilidade e verificações do painel`
 
-### Tarefa 3: Template, driver, frame e Main (com a prova de ausência de alarme falso)
+### Task 3: Template, driver, frame e Main (com a prova de ausência de alarme falso)
 
 **Arquivos:**
 - Criar: `sim/src/main/java/board/FlightBoard.java` (o template; excluído do jar), `web/FlightBoard.java` (cópia idêntica)
@@ -191,9 +191,9 @@ O executor registra estas decisões no ledger como linhas `Plan: Ruling: …`, e
 - Testar: `sim/src/test/java/board/sim/{DriverTest,FrameTest,TemplateTest,FlightsTest}.java`, `sim/src/test/java/board/sim/CorrectBoard.java` (solução de referência correta, só para testes), `tests/e2e/fixtures/FlightBoardCorrect.java` (mesma solução, com `class FlightBoard` no pacote `board`, para os testes e2e), `tests/e2e/fixtures/FlightBoardNoFlash.java` (correta e sem piscar, para o teste de painel cheio)
 
 **Interfaces:**
-- Consome: `Grid`, `Ledger`, `Hardware` (Tarefas 1–2).
+- Consome: `Grid`, `Ledger`, `Hardware` (Tasks 1–2).
 - Produz:
-  - **Template `FlightBoard implements HighLevelDisplay`**: campo `private final CharacterDisplay display = Hardware.display();`, `String[] text = new String[100]`, `int usedRows`, `updateRow`, `flashRow(row, ms)` (70 ms apagada / 130 ms acesa, `Thread.sleep`), `addRow` (escreve em `usedRows`, pisca 1000 ms e só então incrementa), `deleteRow` (desloca para cima; pisca a linha oculta que entra em vista; não faz nada se vazio). Os comentários do template (em inglês, como a interface) explicam a tarefa: segurança entre threads, `deleteRow` deve esperar enquanto vazio, o painel nunca recebe mais de 100 voos e a lista de construções permitidas. Usa apenas construções permitidas. A `CorrectBoard` é o template com `synchronized` nos dois métodos e `while (usedRows == 0) wait();` + `notifyAll()` no `addRow`.
+  - **Template `FlightBoard implements HighLevelDisplay`**: campo `private final CharacterDisplay display = Hardware.display();`, `String[] text = new String[100]`, `int usedRows`, `updateRow`, `flashRow(row, ms)` (70 ms apagada / 130 ms acesa, `Thread.sleep`), `addRow` (escreve em `usedRows`, pisca 1000 ms e só então incrementa), `deleteRow` (desloca para cima; pisca a linha oculta que entra em vista; não faz nada se vazio). Os comentários do template (em português do Brasil, decisão do usuário) explicam a tarefa: segurança entre threads, `deleteRow` deve esperar enquanto vazio, o painel nunca recebe mais de 100 voos e a lista de construções permitidas. Usa apenas construções permitidas. A `CorrectBoard` é o template com `synchronized` nos dois métodos e `while (usedRows == 0) wait();` + `notifyAll()` no `addRow`.
   - `final class Flights`: `Flights(long seed)`, `String next()`, de formato `"%-2s %-4d  %-14s %02d:%02d"` com no máximo 30 chars. Número do voo único por execução (contador a partir de 1000); companhia/cidade/hora vêm da semente.
   - `final class Driver`: `Driver(HighLevelDisplay board, Grid grid, Ledger ledger, Flights flights, int[] addPauseMs, int[] removePauseMs, PrintStream out)`, em que as pausas são `{min, max}` (produção: `{200, 1500}` e `{500, 2500}`). Métodos: `void add()` (ignorado se `ledger.full()`), `void remove()`, `void setAutoAdd(boolean)`, `void setAutoRemove(boolean)`. Cada chamada roda numa thread nova. Um laço automático usa um contador de geração, então ligar e desligar rapidamente nunca deixa dois laços vivos. O laço de adição espera enquanto `ledger.full()` (sondando a cada 100 ms). Exceção numa chamada: `out.println("Board call failed: " + e)`, `ledger.callFailed(...)` e a chamada (ou o laço) termina. Quando a verificação é suspensa pela primeira vez, imprime `Checks paused until the board restarts.`
   - `final class Frame`: `static String encode(Ledger l, Grid g, Set<Integer> corrupt, boolean full)`. Primeira linha: `adding|removing|waiting|full(0/1)|linhasCorrompidas(separadas por vírgula)|flags(separadas por "\t")`. Depois vêm as 20 linhas do painel separadas por `\n`.
@@ -230,7 +230,7 @@ O executor registra estas decisões no ledger como linhas `Plan: Ruling: …`, e
 - [ ] **Passo 4: rodar** `mvn -q -pl sim test > $SCRATCH/sim.txt 2>&1; tail -20 $SCRATCH/sim.txt`. Esperado: todos passando (4 + 12 + 11 novos = 27).
 - [ ] **Passo 5: commit** `feat: template, driver e frames do painel`
 
-### Tarefa 4: Checker
+### Task 4: Checker
 
 **Arquivos:**
 - Copiar e adaptar da ponte: `checker/pom.xml` (mainClass `board.checker.web.CheckerExport`), `checker/src/main/java/board/checker/Checker.java`, `checker/src/main/java/board/checker/web/CheckerExport.java`, `checker/src/test/java/board/checker/{CheckerTest,Javac}.java`
@@ -260,7 +260,7 @@ O executor registra estas decisões no ledger como linhas `Plan: Ruling: …`, e
 - [ ] **Passo 4: rodar** `mvn -q package` e depois `ls checker/target/checker/checker.js`. Esperado: testes passando e o arquivo presente.
 - [ ] **Passo 5: commit** `feat: checker do FlightBoard`
 
-### Tarefa 5: Página, workers e testes e2e
+### Task 5: Página, workers e testes e2e
 
 **Arquivos:**
 - Copiar e adaptar da ponte: `web/{index.html,style.css,app.js,builder-worker.js,sim-worker.js}`, `web/licenses/index.html`, `scripts/build-site.sh`, `tests/e2e/{conftest.py,test_checker_js.py,test_base_path.py}`
@@ -316,7 +316,7 @@ def test_corrupt_rows_are_red(page, site_url):                       # após a c
 - [ ] **Passo 4: rodar** o mesmo comando. Esperado: todos passando. Tire uma captura de tela (`page.screenshot`) do painel com voos e confira visualmente a legibilidade.
 - [ ] **Passo 5: commit** `feat: página, workers e testes e2e do painel`
 
-### Tarefa 6: CI, README e medição
+### Task 6: CI, README e medição
 
 **Arquivos:**
 - Copiar da ponte: `.github/workflows/pages.yml`
