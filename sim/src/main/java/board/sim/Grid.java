@@ -11,6 +11,8 @@ public final class Grid implements CharacterDisplay {
     public static final int ROWS = 20;
     public static final int COLS = 30;
 
+    // Students get this object as their display and may lock on it, so the grid locks on its own object.
+    private final Object lock = new Object();
     private final char[][] cells = new char[ROWS][COLS];
     private String outOfRange;
     private boolean warned;
@@ -30,25 +32,31 @@ public final class Grid implements CharacterDisplay {
     }
 
     @Override
-    public synchronized void write(int row, int col, char c) {
-        if (row < 0 || row >= ROWS || col < 0 || col >= COLS) {
-            if (outOfRange == null) outOfRange = "write outside the display at (" + row + "," + col + ")";
-            return;
+    public void write(int row, int col, char c) {
+        synchronized (lock) {
+            if (row < 0 || row >= ROWS || col < 0 || col >= COLS) {
+                if (outOfRange == null) outOfRange = "write outside the display at (" + row + "," + col + ")";
+                return;
+            }
+            cells[row][col] = c < 32 ? '?' : c;
         }
-        cells[row][col] = c < 32 ? '?' : c;
     }
 
     /** A copy of the board, one string of 30 characters per row. */
-    public synchronized String[] snapshot() {
-        String[] out = new String[ROWS];
-        for (int r = 0; r < ROWS; r++) out[r] = new String(cells[r]);
-        return out;
+    public String[] snapshot() {
+        synchronized (lock) {
+            String[] out = new String[ROWS];
+            for (int r = 0; r < ROWS; r++) out[r] = new String(cells[r]);
+            return out;
+        }
     }
 
     /** The first out-of-range write, once; afterwards null. */
-    public synchronized String takeOutOfRangeWarning() {
-        if (outOfRange == null || warned) return null;
-        warned = true;
-        return outOfRange;
+    public String takeOutOfRangeWarning() {
+        synchronized (lock) {
+            if (outOfRange == null || warned) return null;
+            warned = true;
+            return outOfRange;
+        }
     }
 }

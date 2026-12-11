@@ -27,6 +27,8 @@ public final class Main {
                 }
             } catch (InterruptedException e) {
                 // the worker is going away
+            } catch (Throwable e) {
+                Web.reportCrash("the board stopped drawing: " + e);
             }
         });
         frames.start();
@@ -35,7 +37,7 @@ public final class Main {
         try {
             board = new FlightBoard();
         } catch (Throwable e) {
-            System.out.println("Program stopped: " + e);
+            Web.reportCrash(String.valueOf(e)); // the page prints "Program stopped: …" and shows the crash
             return;
         }
         Driver driver = new Driver(board, grid, ledger, new Flights(System.currentTimeMillis()),

@@ -9,6 +9,7 @@ TEMPLATE_HEADER = "implements HighLevelDisplay {"
 FIXTURES = Path(__file__).parent / "fixtures"
 CORRECT = (FIXTURES / "FlightBoardCorrect.java").read_text()
 NO_FLASH = (FIXTURES / "FlightBoardNoFlash.java").read_text()
+DISPLAY_LOCK = (FIXTURES / "FlightBoardDisplayLock.java").read_text()
 
 
 def open_page(page, site_url):
@@ -118,6 +119,28 @@ def test_correct_solution_is_not_flagged(page, site_url):
     time.sleep(3)
     assert frame(page)["flags"] == []
     assert status(page).startswith("✔ Built")
+
+
+def test_locking_on_the_display_keeps_the_board_running(page, site_url):
+    open_page(page, site_url)
+    wait_built(page)
+    assert rebuild(page, DISPLAY_LOCK).startswith("✔ Built"), output(page)
+    page.click("#remove")
+    page.click("#add")
+    page.click("#add")
+    time.sleep(5)
+    assert status(page).startswith("✔ Built"), status(page) + "\n" + output(page)
+    wait_frame(page, "f.adding === 0 && f.removing === 0 && f.rows[0].trim() !== ''", 10_000)
+    assert frame(page)["flags"] == []
+
+
+def test_constructor_exception_is_reported_as_crash(page, site_url):
+    open_page(page, site_url)
+    wait_built(page)
+    src = with_member(page, 'public FlightBoard() { throw new IllegalStateException("no board"); }')
+    assert rebuild(page, src).startswith("✔ Built"), output(page)
+    wait_status(page, "^✘ Simulation crashed — .*no board", 10)
+    assert "Program stopped" in output(page)
 
 
 def test_correct_remove_on_empty_waits(page, site_url):
