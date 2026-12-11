@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Flight Display</title>
+  <link rel="stylesheet" href="style.css?v=__VERSION__">
+</head>
+<body>
+  <main>
+    <section id="editor-pane">
+      <div class="pane-title">FlightBoard.java</div>
+      <div id="editor"></div>
+    </section>
+    <section id="sim-pane">
+      <canvas id="board" width="720" height="710"></canvas>
+      <div class="buttons">
+        <button id="add" title="Calls addRow on a new thread">Add flight</button>
+        <button id="remove" title="Calls deleteRow(0) on a new thread">Remove first</button>
+        <label><input type="checkbox" id="auto-add"> Auto add</label>
+        <label><input type="checkbox" id="auto-remove"> Auto remove</label>
+        <button id="restart" title="Starts an empty board with the same code">Restart board</button>
+      </div>
+      <div id="counters">adding: 0  removing: 0  waiting: 0</div>
+    </section>
+    <section id="bottom">
+      <div class="status-bar">
+        <span id="status">Preparing compiler…</span>
+        <span id="notice"></span>
+        <button id="reset">Reset code</button>
+      </div>
+      <pre id="output"></pre>
+    </section>
+  </main>
+  <footer>Board font: JetBrains Mono (SIL OFL 1.1) · Built with TeaVM · <a href="licenses/">Licences</a></footer>
+  <script type="module" src="app.js?v=__VERSION__"></script>
+</body>
+</html>
