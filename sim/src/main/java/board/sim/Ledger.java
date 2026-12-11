@@ -60,7 +60,7 @@ public final class Ledger {
     public synchronized void deleteReturned(int id, long nowMs) {
         deletesRunning.remove(id);
         deletesReturned++;
-        if (deletesReturned > adds.size()) flags.add(DELETED_FROM_EMPTY);
+        if (!suspended && deletesReturned > adds.size()) flags.add(DELETED_FROM_EMPTY);
         changed(nowMs);
     }
 

@@ -131,4 +131,13 @@ class LedgerTest {
         for (int i = 0; i < 20; i++) first20[i] = "F" + i;
         assertTrue(l.check(rowsOf(first20), 1000).isEmpty());
     }
+
+    @Test
+    void failedDeleteIsNotReportedAsEmptyDelete() {
+        Ledger l = new Ledger();
+        int id = l.deleteStarted(0);
+        l.callFailed("java.lang.RuntimeException: x");
+        l.deleteReturned(id, 1);
+        assertTrue(l.flags().isEmpty());
+    }
 }
