@@ -1,0 +1,5 @@
+target/
+_site/
+.superpowers/
+__pycache__/
+.pytest_cache/
